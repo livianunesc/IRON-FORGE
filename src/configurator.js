@@ -8,13 +8,14 @@ const $ = s => document.querySelector(s);
 const models = {plate:{name:'Anilha',interest:'Anilhas',code:'AN',caption:'ANILHA / FERRO FUNDIDO'},dumbbell:{name:'Dumbbell',interest:'Dumbbells',code:'DB',caption:'DUMBBELL / PESOS LIVRES'},halter:{name:'Halter',interest:'Halteres',code:'HL',caption:'HALTER / PESOS LIVRES'},bar:{name:'Barra W',interest:'Barras em W',code:'BW',caption:'BARRA W / AÇO'},rack:{name:'Suporte',interest:'Suportes',code:'SP',caption:'SUPORTE / ESTRUTURA METÁLICA'}};
 const finishes={iron:'Ferro natural',black:'Preto forge',graphite:'Grafite'};
 const backingColors = {
-  red: { name: 'Vermelho', hex: 0xc52127 },
+  red: { name: 'Vermelho', hex: 0xe80023 },
   orange: { name: 'Laranja', hex: 0xf25a16 },
-  yellow: { name: 'Amarelo', hex: 0xf0c619 },
-  green: { name: 'Verde', hex: 0x1f8e4b },
-  blue: { name: 'Azul', hex: 0x1f57c3 },
-  violet: { name: 'Violeta', hex: 0x732aa4 },
+  yellow: { name: 'Amarelo', hex: 0xffc800 },
+  green: { name: 'Verde', hex: 0x009f38 },
+  blue: { name: 'Azul', hex: 0x0047e8 },
+  violet: { name: 'Violeta', hex: 0x7900da },
 };
+const hasEndPlate = modelName => modelName === 'dumbbell' || modelName === 'halter';
 const state={model:'plate',finish:'iron',weight:'20',engraving:'',surface:'cast',relief:65,logo:null,backing:'red'};
 let updateModel=()=>{}, renderer, scene, camera, rig, spin, material, polished, texture, env, model;
 const surfaces={cast:'Fundido',blast:'Jateado',brushed:'Escovado'};
@@ -58,9 +59,13 @@ function renderLogoControls() {
   const supportsLogo = state.model !== 'bar';
   logoControls.hidden = !supportsLogo;
   $('#config-logo-colors').hidden = state.model === 'plate';
-  $('#config-logo-hint').textContent = state.model === 'plate'
-    ? 'A logo substitui o símbolo Iron Forge em alto-relevo, no mesmo metal da anilha, sem cor.'
-    : 'A placa metálica cobre a base plástica. A cor escolhida aparece pelo recorte da logo.';
+  const treatments = {
+    plate: 'A logo substitui o símbolo Iron Forge. A logo e o peso ficam em alto-relevo no próprio metal.',
+    dumbbell: 'A logo e o peso em kg são recortados na mesma placa. A base plástica aparece pelos recortes.',
+    halter: 'A logo e o peso em kg são recortados na mesma placa. A base plástica aparece pelos recortes.',
+    rack: 'A placa metálica cobre a base plástica. A cor escolhida aparece pelo recorte da logo.',
+  };
+  $('#config-logo-hint').textContent = treatments[state.model] ?? '';
   logoPreview.hidden = logoDownload.hidden = logoRemove.hidden = logoView.hidden = !state.logo;
   quoteButton.disabled = supportsLogo && logoLoading;
 }
@@ -127,11 +132,14 @@ for (const option of logoControls.querySelectorAll('[name="logo-color"]')) {
 }
 
 function logoDetails() {
-  if (!state.logo || state.model === 'bar') return '';
+  if (state.model === 'bar' || (state.model === 'rack' && !state.logo)) return '';
+  const logo = state.logo
+    ? ` · Logo: ${state.logo.attachment.name} · Área de 4 × 4 cm (referência)`
+    : '';
   const treatment = state.model === 'plate'
-    ? 'Alto-relevo sem cor'
+    ? 'Alto-relevo sem cor na logo e no peso'
     : `Placa recortada sobre base plástica · Fundo: ${backingColors[state.backing].name}`;
-  return ` · Logo: ${state.logo.attachment.name} · Área de 4 × 4 cm (referência) · ${treatment}`;
+  return `${logo} · ${treatment}`;
 }
 
 export function configurationSummary() {
@@ -171,8 +179,10 @@ $('#inspect-texture').addEventListener('click',()=>{macro=!macro;targetZoom=macr
 function showView(view) {
   home();
   resetting = false;
-  const front = state.logo && ['dumbbell', 'halter'].includes(state.model) ? -Math.PI / 2 : 0;
-  const yaw = view === 'front' ? front : view === 'back' ? front + Math.PI : -.55;
+  const endPlate = hasEndPlate(state.model);
+  const front = endPlate ? -Math.PI / 2 : 0;
+  const yaw = view === 'front' ? front : view === 'back' ? front + Math.PI : endPlate ? -.82 : -.55;
+  if (endPlate && view !== 'angle') targetZoom = state.model === 'halter' ? 1.5 : 1.4;
   targetOrientation = new THREE.Quaternion().setFromEuler(new THREE.Euler(.10, yaw, 0, 'YXZ'));
   document.querySelectorAll('[data-view]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
@@ -213,24 +223,94 @@ function capsule(cx,cy,length,width,angle){const path=new THREE.Path();const r=w
 function mesh(geo,mat=material){return new THREE.Mesh(geo,mat);}
 function cylinder(radius,depth,mat=material){const m=mesh(new THREE.CylinderGeometry(radius,radius,depth,64),mat);m.rotation.x=Math.PI/2;return m;}
 function ring(outer,inner,depth,mat=polished){const s=new THREE.Shape();s.absarc(0,0,outer,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(0,0,inner,0,Math.PI*2,true);s.holes.push(hole);const m=mesh(new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.014,bevelThickness:.014,curveSegments:64}),mat);m.position.z=-depth/2;return m;}
-function labelPlane(text,width,height){const c=document.createElement('canvas');c.width=1024;c.height=512;const ctx=c.getContext('2d');ctx.clearRect(0,0,1024,512);ctx.fillStyle=state.finish==='black'?'#b8b4ac':'#292929';ctx.shadowColor='#ffffff90';ctx.shadowOffsetY=2;ctx.shadowBlur=1;
- if(text==='LOGO'){ctx.save();ctx.translate(310,24);ctx.scale(4,4);const path=new Path2D('M10 8h28L15 91 6 105 0 91 24 24zM45 8h55L87 25H58l-8 21h30L68 62H44L34 88l11-3-29 25z');ctx.fill(path);ctx.restore();}else{ctx.font=`600 ${text.length>12?70:text.length>5?100:290}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,512,260,950);}
- const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const m=mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshStandardMaterial({map,transparent:true,roughness:.46,metalness:.65,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));return m;}
+function markMask(draw) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#000';
+  draw(context);
+  return canvas;
+}
+
+const brandMask = markMask(context => {
+  context.translate(51, 14);
+  context.scale(4.1, 4.1);
+  context.fill(new Path2D('M10 8h28L15 91 6 105 0 91 24 24zM45 8h55L87 25H58l-8 21h30L68 62H44L34 88l11-3-29 25z'));
+});
+const weightMasks = new Map();
+
+function weightMask(weight) {
+  if (!weightMasks.has(weight)) {
+    weightMasks.set(weight, markMask(context => {
+      const numberFont = '900 176px Arial, sans-serif';
+      const unitFont = '900 120px Arial, sans-serif';
+      const gap = 18;
+      context.font = numberFont;
+      const numbers = context.measureText(weight);
+      const baseline = 256 + (numbers.actualBoundingBoxAscent - numbers.actualBoundingBoxDescent) / 2;
+      context.font = unitFont;
+      const unitWidth = context.measureText('KG').width;
+      const start = (512 - numbers.width - gap - unitWidth) / 2;
+      context.fillText('KG', start + numbers.width + gap, baseline);
+      context.font = numberFont;
+      context.fillText(weight, start, baseline);
+    }));
+  }
+  return weightMasks.get(weight);
+}
+
+function engravingMask(text) {
+  return markMask(context => {
+    context.font = '700 120px Arial, sans-serif';
+    context.textBaseline = 'middle';
+    context.textAlign = 'center';
+    context.fillText(text, 256, 256, 440);
+  });
+}
+
+function labelPlane(text, width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = state.finish === 'black' ? '#b8b4ac' : '#292929';
+  ctx.shadowColor = '#ffffff90';
+  ctx.shadowOffsetY = 2;
+  ctx.shadowBlur = 1;
+  ctx.font = `600 ${text.length > 12 ? 70 : text.length > 5 ? 100 : 290}px Arial`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 512, 260, 950);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshStandardMaterial({
+    map, transparent: true, roughness: .46, metalness: .65,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+  }));
+}
+
 function buildPlate(){const g=new THREE.Group();const s=new THREE.Shape();s.absarc(0,0,1.8,0,Math.PI*2,false);const hub=new THREE.Path();hub.absarc(0,0,.26,0,Math.PI*2,true);s.holes.push(hub);for(let i=0;i<4;i++){const a=Math.PI/2*i;s.holes.push(capsule(Math.cos(a)*1.32,Math.sin(a)*1.32,1.08,.30,a+Math.PI/2));}
  const body=mesh(new THREE.ExtrudeGeometry(s,{depth:.22,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:3,curveSegments:96}));body.position.z=-.11;g.add(body);
  for(const z of [-.14,.14]){const rim=mesh(new THREE.TorusGeometry(1.75,.055,12,128),polished);rim.position.z=z;g.add(rim);const lip=mesh(new THREE.TorusGeometry(1.64,.017,8,128),polished);lip.position.z=z;g.add(lip);const h=ring(.43,.26,.045);h.position.z=z;g.add(h);}
- if (state.logo) {
-   const reliefMetal = material.clone();
-   reliefMetal.normalScale.setScalar(.18);
-   reliefMetal.roughness *= .85;
-   const logo = raisedLogo(state.logo.mask, .54, reliefMetal);
-   logo.position.set(0, .72, .145);
-   g.add(logo);
- } else {
-   const logo = labelPlane('LOGO', 1.3, .65);
-   logo.position.set(0, .72, .153);
-   g.add(logo);
- }const weight=labelPlane(state.weight,1.1,.55);weight.position.set(0,-.78,.153);g.add(weight);if(state.engraving){const l=labelPlane(state.engraving,1.3,.32);l.position.set(0,-.39,.155);g.add(l);}return g;}
+
+ const reliefMetal = material.clone();
+ reliefMetal.normalScale.setScalar(.08);
+ reliefMetal.roughness *= .72;
+ const logo = raisedLogo(state.logo?.mask ?? brandMask, .49, reliefMetal);
+ logo.position.set(0, .76, .142);
+ g.add(logo);
+ const weight = raisedLogo(weightMask(state.weight), 1.36, reliefMetal);
+ weight.position.set(0, -.75, .142);
+ g.add(weight);
+ if (state.engraving) {
+   const engraving = raisedLogo(engravingMask(state.engraving), .96, reliefMetal);
+   engraving.position.set(0, -1.01, .142);
+   g.add(engraving);
+ }
+ return g;
+}
 function barBetween(a,b,r=.065,mat=polished){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),dir=end.clone().sub(start);const m=mesh(new THREE.CylinderGeometry(r,r,dir.length(),24),mat);m.position.copy(start.add(end).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return m;}
 function buildDumbbell(compact=false){
  const g=new THREE.Group(),headRadius=compact?.64:.76,headDepth=compact?.46:.64,headCenter=compact?.88:1.02;
@@ -244,26 +324,20 @@ function buildDumbbell(compact=false){
   const collar=mesh(new THREE.TorusGeometry(headRadius-.095,.022,12,96),polished);collar.rotation.y=Math.PI/2;collar.position.x=sign*(outer+.008);g.add(collar);
   const cap=mesh(new THREE.CylinderGeometry(headRadius-.13,headRadius-.13,.012,96));cap.rotation.z=Math.PI/2;cap.position.x=sign*(outer+.006);g.add(cap);
   const face=new THREE.Group();face.position.x=sign*(outer+.022);face.rotation.y=sign*Math.PI/2;
-  if (state.logo) {
-    face.add(cutoutPlate(state.logo.mask, {
-      size: compact ? .43 : .52,
-      offsetY: compact ? .18 : .21,
-      color: backingColors[state.backing].hex,
-      radius: headRadius - .135,
-      metal: polished,
-    }));
-  } else {
-    const logo = labelPlane('LOGO', .76, .38);
-    logo.position.y = .23;
-    face.add(logo);
-  }
-  const labelZ = state.logo ? (headRadius - .135) * .10 + .006 : 0;
-  const weight = labelPlane(state.weight, .76, .38);
-  weight.position.set(0, -.15, labelZ);
-  face.add(weight);
+  const faceRadius = headRadius - .135;
+  face.add(cutoutPlate(state.logo?.mask ?? brandMask, {
+    size: compact ? .66 : .80,
+    offsetY: compact ? .105 : .13,
+    weightMask: weightMask(state.weight),
+    weightSize: compact ? .56 : .68,
+    weightOffsetY: compact ? -.29 : -.36,
+    color: backingColors[state.backing].hex,
+    radius: faceRadius,
+    metal: polished,
+  }));
   if (state.engraving) {
-    const engraving = labelPlane(state.engraving, .90, .22);
-    engraving.position.set(0, -.39, labelZ);
+    const engraving = labelPlane(state.engraving, compact ? .49 : .60, .10);
+    engraving.position.set(0, compact ? -.405 : -.495, faceRadius * .10 + .006);
     face.add(engraving);
   }
   g.add(face);

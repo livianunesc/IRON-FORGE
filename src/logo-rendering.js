@@ -113,7 +113,7 @@ function logoShapes(mask, size, offsetY, containingFace = null) {
     const shape = shapes.get(owner) ?? containingFace;
     if (shape) shape.holes.push(new THREE.Path(pathPoints(ring)));
   }
-  return containingFace ? [containingFace, ...shapes.values()] : [...shapes.values()];
+  return [...shapes.values()];
 }
 
 function outline(path, width, height, circular, offsetY = 0) {
@@ -132,6 +132,74 @@ function outline(path, width, height, circular, offsetY = 0) {
 function extrude(shape, depth, material) {
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, curveSegments, bevelEnabled: false });
   return new THREE.Mesh(geometry, material);
+}
+
+function stencilSize(mask, size, offsetY, width, height, circular) {
+  const bounds = new THREE.Box2();
+  for (const ring of silhouette(mask)) bounds.union(ring.bounds);
+  if (bounds.isEmpty() || Math.abs(offsetY) >= height * 0.49) return 0;
+
+  const halfWidth = width * 0.49;
+  const halfHeight = height * 0.49;
+  if (!circular) {
+    return Math.min(
+      size,
+      halfWidth / Math.max(-bounds.min.x, bounds.max.x),
+      bounds.min.y < 0 ? (halfHeight + offsetY) / -bounds.min.y : Infinity,
+      bounds.max.y > 0 ? (halfHeight - offsetY) / bounds.max.y : Infinity,
+    );
+  }
+
+  let fitted = size;
+  for (const x of [bounds.min.x, bounds.max.x]) {
+    for (const y of [bounds.min.y, bounds.max.y]) {
+      const squaredRadius = x * x + y * y;
+      if (!squaredRadius) continue;
+      const offset = y * offsetY;
+      const limit = (Math.sqrt(offset ** 2 + squaredRadius * (halfWidth ** 2 - offsetY ** 2)) - offset) / squaredRadius;
+      fitted = Math.min(fitted, limit);
+    }
+  }
+  return fitted;
+}
+
+function screwHead(radius, height, metal) {
+  const baseHeight = height * 0.29;
+  const base = new THREE.CylinderGeometry(radius, radius * 0.88, baseHeight, 40);
+  base.rotateX(Math.PI / 2).translate(0, 0, baseHeight / 2);
+
+  // A split crown leaves the straight screwdriver channel open down to its floor.
+  const slotAngle = Math.asin(0.18);
+  const slotX = Math.cos(slotAngle) * radius;
+  const slotY = Math.sin(slotAngle) * radius;
+  const halves = [0, Math.PI].map(angle => {
+    const half = new THREE.Shape();
+    const sign = Math.cos(angle);
+    half.absarc(0, 0, radius, angle + slotAngle, angle + Math.PI - slotAngle);
+    for (let step = 1; step < 8; step++) half.lineTo(sign * slotX * (step / 4 - 1), sign * slotY);
+    half.closePath();
+    return half;
+  });
+  const crownHeight = height - baseHeight;
+  const crown = new THREE.ExtrudeGeometry(halves, { depth: crownHeight, bevelEnabled: false, curveSegments: 20 });
+  const vertices = crown.getAttribute('position');
+  for (let i = 0; i < vertices.count; i++) {
+    if (vertices.getZ(i) <= 0) continue;
+    const radiusFractionSquared = (vertices.getX(i) ** 2 + vertices.getY(i) ** 2) / radius ** 2;
+    vertices.setZ(i, crownHeight * (1 - radiusFractionSquared * 0.46));
+  }
+  crown.translate(0, 0, baseHeight);
+  crown.computeVertexNormals();
+
+  const slot = new THREE.Shape();
+  slot.absarc(0, 0, radius, -slotAngle, slotAngle);
+  slot.absarc(0, 0, radius, Math.PI - slotAngle, Math.PI + slotAngle);
+  slot.closePath();
+  const slotFloor = new THREE.ShapeGeometry(slot, 12).translate(0, 0, baseHeight + height * 0.005);
+  const slotMaterial = new THREE.MeshStandardMaterial({ color: 0x363539, metalness: 0.58, roughness: 0.58 });
+  const screw = new THREE.Group();
+  screw.add(new THREE.Mesh(base, metal), new THREE.Mesh(crown, metal), new THREE.Mesh(slotFloor, slotMaterial));
+  return screw;
 }
 
 export function validateLogoMask(mask) {
@@ -155,7 +223,9 @@ export function raisedLogo(mask, size, material) {
   return new THREE.Mesh(geometry, material);
 }
 
-export function cutoutPlate(mask, { size, color, radius, width, height, metal, offsetY = 0 }) {
+export function cutoutPlate(mask, {
+  size, color, radius, width, height, metal, offsetY = 0, weightMask, weightSize, weightOffsetY = 0,
+}) {
   const group = new THREE.Group();
   const circular = radius !== undefined;
   const plateWidth = circular ? 2 * radius : width;
@@ -166,7 +236,13 @@ export function cutoutPlate(mask, { size, color, radius, width, height, metal, o
   const depth = narrowestDimension * 0.05;
   const backingDepth = depth * 0.42;
   const faceMaterial = new THREE.MeshStandardMaterial({ color: 0x252529, metalness: 0.68, roughness: 0.54 });
-  const backingMaterial = new THREE.MeshStandardMaterial({ color, metalness: 0.10, roughness: 0.52 });
+  const backingMaterial = new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.86,
+    specularIntensity: 0.22,
+    envMapIntensity: 0.35,
+    toneMapped: false,
+  });
 
   const rim = outline(new THREE.Shape(), plateWidth, plateHeight, circular);
   rim.holes.push(outline(new THREE.Path(), faceWidth, faceHeight, circular));
@@ -174,25 +250,26 @@ export function cutoutPlate(mask, { size, color, radius, width, height, metal, o
   group.add(extrude(outline(new THREE.Shape(), faceWidth, faceHeight, circular), backingDepth, backingMaterial));
 
   const face = outline(new THREE.Shape(), faceWidth, faceHeight, circular);
-  const offsetDistance = Math.abs(offsetY);
-  const maxSquare = circular
-    ? Math.sqrt(Math.max(0, faceWidth ** 2 / 2 - offsetDistance ** 2)) - offsetDistance
-    : Math.min(faceWidth, faceHeight - 2 * offsetDistance);
-  const apertureSize = Math.min(size, maxSquare * 0.98);
-  const faceShapes = mask && apertureSize > 0 ? logoShapes(mask, apertureSize, offsetY, face) : face;
+  const faceShapes = [face];
+  for (const [stencil, desired, offset] of [[mask, size, offsetY], [weightMask, weightSize, weightOffsetY]]) {
+    if (!stencil) continue;
+    const fitted = stencilSize(stencil, desired, offset, faceWidth, faceHeight, circular);
+    if (fitted > 0) faceShapes.push(...logoShapes(stencil, fitted, offset, face));
+  }
   const plate = extrude(faceShapes, depth - backingDepth, faceMaterial);
   plate.position.z = backingDepth;
   group.add(plate);
 
-  const boltDepth = depth * 0.19;
-  const boltRadius = narrowestDimension * 0.028;
-  for (const x of [-1, 1]) {
-    for (const y of [-1, 1]) {
-      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(boltRadius, boltRadius, boltDepth, 6), metal);
-      bolt.rotation.x = Math.PI / 2;
-      bolt.position.set(x * plateWidth * (circular ? 0.31 : 0.42), y * plateHeight * (circular ? 0.31 : 0.39), depth + boltDepth / 2);
-      group.add(bolt);
-    }
+  const screw = screwHead(narrowestDimension * 0.036, depth * 0.38, metal);
+  const mountingPoints = circular
+    ? [[0, 0.83 * radius, 0.15], [-0.60 * radius, -0.59 * radius, -0.55], [0.60 * radius, -0.59 * radius, 0.49]]
+    : [[-0.42, -0.39, -0.55], [0.42, -0.39, 0.49], [-0.42, 0.39, 0.47], [0.42, 0.39, -0.58]]
+      .map(([x, y, angle]) => [x * plateWidth, y * plateHeight, angle]);
+  for (const [x, y, angle] of mountingPoints) {
+    const head = screw.clone();
+    head.position.set(x, y, depth);
+    head.rotation.z = angle;
+    group.add(head);
   }
   return group;
 }

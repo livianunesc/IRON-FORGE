@@ -1271,12 +1271,12 @@
   background: var(--logo-color);
 }
 
-.logo-colors [value="red"] + .logo-swatch { --logo-color: #c52127; }
+.logo-colors [value="red"] + .logo-swatch { --logo-color: #e80023; }
 .logo-colors [value="orange"] + .logo-swatch { --logo-color: #f25a16; }
-.logo-colors [value="yellow"] + .logo-swatch { --logo-color: #f0c619; }
-.logo-colors [value="green"] + .logo-swatch { --logo-color: #1f8e4b; }
-.logo-colors [value="blue"] + .logo-swatch { --logo-color: #1f57c3; }
-.logo-colors [value="violet"] + .logo-swatch { --logo-color: #732aa4; }
+.logo-colors [value="yellow"] + .logo-swatch { --logo-color: #ffc800; }
+.logo-colors [value="green"] + .logo-swatch { --logo-color: #009f38; }
+.logo-colors [value="blue"] + .logo-swatch { --logo-color: #0047e8; }
+.logo-colors [value="violet"] + .logo-swatch { --logo-color: #7900da; }
 
 #config-logo-preview {
   display: block;
