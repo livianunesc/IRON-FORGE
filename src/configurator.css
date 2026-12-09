@@ -1,0 +1,1336 @@
+/* Regras do configurador 3D preservadas da interface original. */
+.forge {
+  --radius-control: 11px;
+  --radius-card: 20px;
+  background: #111110;
+  position: relative;
+  border-top: 1px solid #3a3833;
+  border-bottom: 1px solid #3a3833;
+}
+
+.forge-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+  margin-bottom: 38px;
+}
+
+.forge-heading h2 {
+  font-size: 64px;
+}
+
+.forge-heading h2 span {
+  color: #a39c91;
+}
+
+.forge-heading>p {
+  font-size: 12px;
+  color: #a8a194;
+  line-height: 1.9;
+  margin: 0 0 5px;
+}
+
+.forge-workbench {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) minmax(290px,1fr);
+  border: 1px solid #514b40;
+  box-shadow: 0 0 0 6px #ffffff02;
+}
+
+.forge-viewport {
+  min-width: 0;
+  background: #1a1a17;
+  background-image: linear-gradient(#9990770c 1px,transparent 1px),linear-gradient(90deg,#9990770c 1px,transparent 1px),radial-gradient(ellipse at 45% 45%,#3a3933,#181815 72%);
+  background-size: 40px 40px,40px 40px,100% 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.forge-stage-top, .forge-drawing-label {
+  padding: 17px 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font: 9px/1.5 monospace;
+  letter-spacing: 1px;
+  color: #a8a092;
+}
+
+.forge-stage-top {
+  border-bottom: 1px solid #494337;
+}
+
+.forge-stage-top>span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #dbd4c8;
+}
+
+.forge-stage-top i {
+  width: 5px;
+  height: 11px;
+  background: #f25a16;
+  transform: skew(-25deg);
+}
+
+.model-tabs {
+  display: flex;
+  margin: 20px 22px 0;
+  position: relative;
+  z-index: 2;
+  border: 1px solid #534d41;
+  align-self: flex-start;
+  max-width: calc(100% - 44px);
+}
+
+.model-tabs button {
+  font-size: 10px;
+  background: #1b1b18;
+  border: 0;
+  border-right: 1px solid #534d41;
+  color: #a8a194;
+  padding: 11px 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.model-tabs button:last-child {
+  border-right: 0;
+}
+
+.model-tabs button[aria-selected=true] {
+  background: #f3f1ec;
+  color: #181815;
+  box-shadow: inset 0 -2px #f25a16;
+}
+
+.model-tabs button:hover {
+  color: #f3f1ec;
+  background: #37352e;
+}
+
+.model-tabs button[aria-selected=true]:hover {
+  background: #d6cfc2;
+  color: #161613;
+}
+
+#forge-stage {
+  height: 510px;
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -5px;
+  flex: 1;
+  min-height: 390px;
+}
+
+#forge-stage.dragging {
+  cursor: grabbing;
+}
+
+#forge-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.forge-rail {
+  position: absolute;
+  left: 21px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 7px;
+}
+
+.forge-rail button {
+  width: 33px;
+  height: 33px;
+  background: #171714dc;
+  border: 1px solid #625b4e;
+  color: #e0d8c9;
+  cursor: pointer;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.forge-rail button:hover, .forge-rail button[aria-pressed=true] {
+  border-color: #f25a16;
+  color: #f25a16;
+}
+
+.forge-rail button:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+.forge-rail svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forge-stage-bottom {
+  padding: 0 22px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.forge-stage-bottom>span {
+  font: 8px/1.7 monospace;
+  color: #aca393;
+  letter-spacing: .3px;
+}
+
+.forge-stage-bottom>div {
+  display: flex;
+  border: 1px solid #5c5446;
+}
+
+.forge-stage-bottom button {
+  background: #181815;
+  color: #ddd4c4;
+  border: 0;
+  padding: 8px 11px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.forge-stage-bottom button:hover {
+  color: #f25a16;
+}
+
+.forge-drawing-label {
+  border-top: 1px solid #494337;
+  font-size: 8px;
+  letter-spacing: .6px;
+}
+
+.forge-controls {
+  padding: 24px 30px;
+  background: #f3f1ec;
+  color: #1c1c19;
+  border-left: 1px solid #514b40;
+  min-width: 0;
+}
+
+.forge-control-title {
+  font: 8px monospace;
+  letter-spacing: 1px;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #bdb4a4;
+  padding-bottom: 17px;
+  color: #716858;
+}
+
+.forge-controls h3 {
+  font-family: 'Barlow Condensed',Impact,sans-serif;
+  text-transform: uppercase;
+  font-size: 36px;
+  font-weight: 700;
+  margin: 22px 0 5px;
+  line-height: 1.1;
+}
+
+.forge-intro {
+  font-size: 11px;
+  color: #716858;
+  margin: 0 0 24px;
+}
+
+.forge-controls fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.forge-controls legend, .forge-field label {
+  display: block;
+  color: #595246;
+  font: 9px monospace;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.finish-options {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 7px;
+  margin-bottom: 25px;
+}
+
+.finish-options button {
+  padding: 11px 4px 9px;
+  background: transparent;
+  border: 1px solid #b9af9d;
+  color: #716858;
+  font-size: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+}
+
+.finish-options button[aria-pressed=true] {
+  border-color: #2c2a24;
+  color: #201d17;
+  background: #ded6c8;
+  box-shadow: inset 0 -2px #f25a16;
+}
+
+.finish-options i {
+  display: block;
+  height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  border: 1px solid #7d7467;
+  box-shadow: 1px 2px 3px #0003;
+}
+
+.swatch-iron {
+  background: repeating-linear-gradient(30deg,#8d8b85 0 1px,#a5a19a 1px 2px);
+}
+
+.swatch-black {
+  background: #171716;
+}
+
+.swatch-graphite {
+  background: #555;
+}
+
+.forge-field {
+  margin-bottom: 23px;
+}
+
+.forge-field input, .forge-field select {
+  color: #25221b;
+  background: #f3efe6;
+  border: 1px solid #b6aa95;
+  padding: 12px;
+  font-size: 12px;
+  color-scheme: light;
+}
+
+.forge-field input::placeholder {
+  color: #8d8170;
+}
+
+.forge-field>span {
+  display: block;
+  font-size: 8px;
+  color: #7f7361;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.forge-field select:disabled {
+  color: #8b7e6c;
+  opacity: .6;
+}
+
+.config-summary {
+  border-top: 1px solid #bdb4a4;
+  padding-top: 17px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.config-summary>span {
+  font: 8px monospace;
+  letter-spacing: 1px;
+  color: #756b5b;
+}
+
+.config-summary p {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.forge-controls .button {
+  width: 100%;
+  background: #25241e;
+  color: #f3efe6;
+  padding: 16px;
+}
+
+.forge-controls .button:hover {
+  background: #3d392f;
+}
+
+.forge-reset {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #aa9e8a;
+  color: #6b604f;
+  cursor: pointer;
+  font-size: 9px;
+  padding: 5px 0;
+  display: block;
+  margin: 15px auto;
+}
+
+.config-disclaimer {
+  font-size: 9px;
+  line-height: 1.7;
+  color: #786c59;
+  margin-top: 17px;
+}
+
+#config-status {
+  font-size: 10px;
+  color: #433a2e;
+}
+
+#forge-loading {
+  position: absolute;
+  top: 45%;
+  width: 100%;
+  text-align: center;
+  font: 10px monospace;
+  color: #b7ad9b;
+  letter-spacing: 2px;
+}
+
+#forge-loading[hidden], #forge-fallback[hidden] {
+  display: none;
+}
+
+#forge-fallback {
+  position: absolute;
+  inset: 10% 10%;
+  text-align: center;
+  color: #bbb2a1;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#forge-fallback svg {
+  height: 65%;
+  max-width: 100%;
+}
+
+.forge-expanded {
+  position: fixed;
+  inset: 15px;
+  z-index: 100;
+  grid-template-columns: minmax(0,1fr);
+  background: #171714;
+  overflow: auto;
+}
+
+.forge-expanded .forge-controls {
+  display: none;
+}
+
+.forge-expanded #forge-stage {
+  height: calc(100dvh - 230px);
+}
+
+.forge-is-expanded {
+  overflow: hidden;
+}
+
+.forge-expanded .forge-viewport {
+  min-height: calc(100dvh - 32px);
+}
+
+@media(max-width:1100px) {
+  .forge-controls {
+    padding: 23px;
+  }
+
+  .model-tabs button {
+    padding: 10px 11px;
+  }
+
+  .forge-workbench {
+    grid-template-columns: minmax(0,1.3fr) minmax(280px,1fr);
+  }
+}
+
+@media(max-width:760px) {
+  .forge-heading {
+    display: block;
+    margin-bottom: 25px;
+  }
+
+  .forge-heading h2 {
+    font-size: 47px;
+  }
+
+  .forge-heading>p {
+    font-size: 11px;
+    margin-top: 20px;
+  }
+
+  .forge-workbench {
+    grid-template-columns: minmax(0,1fr);
+    box-shadow: 0 0 0 4px #ffffff02;
+  }
+
+  .forge-controls {
+    border-left: 0;
+    border-top: 1px solid #514b40;
+    padding: 25px;
+  }
+
+  .forge-stage-top {
+    padding: 15px;
+    font-size: 8px;
+  }
+
+  .model-tabs {
+    margin: 15px 12px 0;
+    max-width: calc(100% - 24px);
+    align-self: stretch;
+  }
+
+  .model-tabs button {
+    flex: 1;
+    padding: 10px 6px;
+    font-size: 9px;
+  }
+
+  #forge-stage {
+    height: 390px;
+    min-height: 390px;
+  }
+
+  .forge-rail {
+    left: 12px;
+  }
+
+  .forge-stage-bottom {
+    padding: 0 12px 15px;
+  }
+
+  .forge-stage-bottom>span {
+    font-size: 7px;
+    max-width: 165px;
+  }
+
+  .forge-stage-bottom button {
+    padding: 7px 8px;
+  }
+
+  .forge-drawing-label {
+    padding: 13px 12px;
+    font-size: 6px;
+    gap: 8px;
+  }
+
+  .forge-controls h3 {
+    font-size: 34px;
+  }
+
+  .finish-options button {
+    font-size: 10px;
+  }
+
+  .forge-expanded {
+    inset: 5px;
+  }
+
+  .forge-expanded .forge-viewport {
+    min-height: calc(100dvh - 12px);
+  }
+
+  .forge-expanded #forge-stage {
+    height: calc(100dvh - 210px);
+  }
+}
+
+.forge-field input, .forge-field select {
+  border-radius: var(--radius-control);
+  transition: border-color .2s,box-shadow .2s;
+}
+
+.forge-workbench {
+  border-radius: var(--radius-card);
+  overflow: clip;
+  align-items: start;
+  box-shadow: 0 20px 80px #0003;
+  border-color: #46443e;
+  background: #22221f;
+}
+
+.forge-viewport {
+  position: sticky;
+  top: 20px;
+  border-radius: 20px 0 0 20px;
+  background-color: #1c1c1a;
+  background-image: linear-gradient(#aaa39308 1px,transparent 1px),linear-gradient(90deg,#aaa39308 1px,transparent 1px),radial-gradient(ellipse at 45% 40%,#44443c,#171715 80%);
+  background-size: 44px 44px,44px 44px,100% 100%;
+}
+
+.forge-stage-top {
+  border-color: #ffffff16;
+  padding: 20px 23px;
+}
+
+.forge-controls {
+  padding: 28px 30px;
+  border-color: #c4c0b7;
+  background: #f3f1ec;
+  min-height: 100%;
+  border-radius: 0 20px 20px 0;
+}
+
+.forge-control-title {
+  font-size: 9px;
+  border-color: #d4d0c7;
+  color: #79756d;
+}
+
+.forge-controls h3 {
+  font-size: 35px;
+  letter-spacing: -.3px;
+  margin-top: 23px;
+}
+
+.forge-intro {
+  color: #7d786f;
+  font-size: 12px;
+  margin-bottom: 25px;
+}
+
+.forge-controls legend, .forge-field label {
+  font-size: 10px;
+  color: #67625b;
+  letter-spacing: .6px;
+}
+
+.model-tabs {
+  padding: 4px;
+  border-radius: 12px;
+  border-color: #ffffff16;
+  background: #11111077;
+  margin-top: 18px;
+}
+
+.model-tabs button, .model-tabs button:last-child {
+  border: 0;
+  border-radius: 8px;
+  font-size: 11px;
+  padding: 10px 13px;
+  background: none;
+  color: #aaa69d;
+}
+
+.model-tabs button[aria-selected=true] {
+  border-radius: 8px;
+  background: #f3f1ec;
+  box-shadow: 0 2px 5px #0004;
+  color: #181815;
+}
+
+.model-tabs button:hover {
+  background: #ffffff0c;
+}
+
+.model-tabs button[aria-selected=true]:hover {
+  background: #e4e1da;
+}
+
+.forge-rail {
+  gap: 8px;
+}
+
+.forge-rail button {
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  border-color: #ffffff27;
+  background: #161614b3;
+  width: 36px;
+  height: 36px;
+  transition: background .2s,border-color .2s;
+}
+
+.forge-rail button:hover {
+  background: #302b25;
+}
+
+#forge-stage {
+  height: 510px;
+  min-height: 410px;
+  flex: none;
+}
+
+.forge-view-tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 20px 19px;
+  flex-wrap: wrap;
+}
+
+.forge-view-tools>div {
+  display: flex;
+  gap: 3px;
+  border: 1px solid #ffffff22;
+  background: #14141277;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.forge-view-tools button {
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #a7a297;
+  font-size: 10px;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+.forge-view-tools button[aria-pressed=true] {
+  background: #f3f1ec;
+  color: #181815;
+}
+
+.forge-view-tools button:hover {
+  color: #fff;
+  background: #ffffff13;
+}
+
+.forge-view-tools button[aria-pressed=true]:hover {
+  background: #dedbd3;
+  color: #161614;
+}
+
+#inspect-texture {
+  border: 1px solid #ffffff2b;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 13px;
+  color: #d6d0c6;
+}
+
+#inspect-texture[aria-pressed=true] {
+  background: #f3f1ec;
+  color: #222;
+}
+
+#inspect-texture svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.forge-stage-bottom {
+  padding: 4px 22px 20px;
+}
+
+.forge-stage-bottom>div {
+  border-radius: 10px;
+  overflow: hidden;
+  border-color: #ffffff25;
+}
+
+.forge-stage-bottom button {
+  padding: 9px 12px;
+  background: #181815;
+  min-height: 33px;
+}
+
+.forge-drawing-label {
+  border-color: #ffffff16;
+  color: #8c887d;
+  font-size: 8px;
+  line-height: 1.6;
+  padding: 17px 21px;
+}
+
+.finish-options {
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.finish-options button {
+  border-radius: 12px;
+  background: #eae7e0;
+  border-color: #d3cec4;
+  gap: 10px;
+  font-size: 10px;
+  line-height: 1.4;
+  min-height: 81px;
+  padding: 13px 5px 11px;
+  transition: border-color .2s,background .2s;
+}
+
+.finish-options button[aria-pressed=true] {
+  background: #e4e0d7;
+  border-color: #555148;
+  box-shadow: inset 0 -2px #f25a16;
+}
+
+.finish-options button:hover {
+  border-color: #868075;
+}
+
+.finish-options i {
+  height: 27px;
+  width: 27px;
+  border-color: #b1aa9b;
+}
+
+.surface-field {
+  margin-bottom: 24px!important;
+}
+
+.surface-options {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+}
+
+.surface-options button {
+  border: 1px solid #d3cec4;
+  border-radius: 12px;
+  padding: 7px;
+  background: #ebe8e2;
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s,border-color .2s;
+  min-width: 0;
+  color: #302e28;
+}
+
+.surface-options button[aria-pressed=true] {
+  border-color: #555148;
+  background: #e2ded4;
+  box-shadow: inset 0 -2px #f25a16;
+}
+
+.surface-options button:hover {
+  border-color: #868075;
+}
+
+.surface-options i {
+  display: block;
+  width: 100%;
+  height: 39px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 12px #0002;
+}
+
+.surface-cast {
+  background-color: #979791;
+  background-image: repeating-radial-gradient(ellipse at 35% 28%,#d2d2c840 0 1px,#55564f70 1px 2px,transparent 2px 4px);
+  background-size: 7px 5px;
+}
+
+.surface-blast {
+  background-color: #999994;
+  background-image: repeating-radial-gradient(circle at 70% 30%,#3335 0 .5px,#ccc5 .5px 1px,transparent 1px 2px);
+  background-size: 3px 3px;
+}
+
+.surface-brushed {
+  background: repeating-linear-gradient(0deg,#999993 0 1px,#c8c8c0 1px 2px,#a8a8a0 2px 3px);
+}
+
+.surface-options button>span {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  margin: 10px 2px 7px;
+}
+
+.surface-options small {
+  display: block;
+  font-weight: 400;
+  font-size: 8px;
+  color: #817b71;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.relief-control {
+  margin-top: 18px;
+  padding: 0 2px;
+}
+
+.relief-control label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #716b60;
+  align-items: center;
+}
+
+.relief-control output {
+  font: 10px monospace;
+  color: #38342d;
+  background: #e6e2d9;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.relief-control input[type=range] {
+  width: 100%;
+  accent-color: #f25a16;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 14px 0 7px;
+  height: 16px;
+  cursor: pointer;
+  outline-offset: 3px;
+}
+
+.relief-control>div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #8e877a;
+}
+
+.forge-field {
+  margin-bottom: 23px;
+}
+
+.forge-field input, .forge-field select {
+  background: #fbfaf7;
+  border-color: #d0cbc0;
+  padding: 13px;
+  font-size: 12px;
+}
+
+.forge-field>span {
+  font-size: 9px;
+  color: #90877a;
+  margin-top: 8px;
+}
+
+.config-material-note {
+  display: flex;
+  gap: 9px;
+  font-size: 10px;
+  color: #777065;
+  line-height: 1.7;
+  background: #e9e5dd;
+  border: 1px solid #dbd5c9;
+  padding: 13px;
+  border-radius: 11px;
+  margin-bottom: 20px;
+}
+
+.material-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #f25a16;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.config-summary {
+  padding: 17px;
+  background: #e7e3da;
+  border: 1px solid #d7d1c5;
+  border-radius: 12px;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.config-summary>span {
+  font-size: 9px;
+}
+
+.config-summary p {
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.forge-controls .button {
+  padding: 17px;
+  border-left: 0;
+  background: #242424;
+  border-radius: 11px;
+  box-shadow: 0 4px 12px #0001;
+}
+
+.forge-reset {
+  border: 0;
+  font-size: 10px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  margin: 10px auto;
+}
+
+.forge-reset:hover {
+  background: #e6e2d9;
+}
+
+.config-disclaimer {
+  font-size: 9px;
+  color: #90877b;
+  line-height: 1.8;
+}
+
+.forge-expanded {
+  border-radius: 20px;
+  align-items: stretch;
+  overflow: auto;
+}
+
+.forge-expanded .forge-viewport {
+  position: relative;
+  top: 0;
+  border-radius: 20px;
+  display: flex;
+}
+
+.forge-expanded #forge-stage {
+  flex: 1;
+  min-height: 220px;
+  height: auto;
+}
+
+.forge-view-tools button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+@media(max-width:1100px) {
+  .forge-controls {
+    padding: 25px 23px;
+  }
+
+  .model-tabs button {
+    padding: 9px 10px;
+    font-size: 10px;
+  }
+
+  .forge-view-tools {
+    gap: 9px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .forge-view-tools button {
+    font-size: 9px;
+    padding: 8px 10px;
+  }
+
+  #inspect-texture {
+    font-size: 9px;
+    padding: 10px;
+  }
+
+  .surface-options small {
+    font-size: 7px;
+  }
+
+  .surface-options button>span {
+    font-size: 9px;
+  }
+
+  .forge-drawing-label {
+    font-size: 7px;
+  }
+}
+
+@media(max-width:760px) {
+  .forge-workbench {
+    border-radius: 17px;
+  }
+
+  .forge-viewport {
+    position: relative;
+    top: 0;
+    border-radius: 17px 17px 0 0;
+  }
+
+  .forge-controls {
+    border-radius: 0 0 17px 17px;
+    padding: 25px;
+    min-height: 0;
+  }
+
+  .forge-stage-top {
+    padding: 17px 15px;
+    font-size: 8px;
+  }
+
+  .model-tabs {
+    margin: 15px 12px 0;
+    padding: 4px;
+  }
+
+  .model-tabs button {
+    padding: 9px 5px;
+    font-size: 9px;
+  }
+
+  #forge-stage {
+    height: 390px;
+    min-height: 390px;
+  }
+
+  .forge-view-tools {
+    padding: 0 12px 18px;
+    gap: 8px;
+  }
+
+  .forge-view-tools button {
+    font-size: 9px;
+    padding: 8px 10px;
+  }
+
+  #inspect-texture {
+    font-size: 9px;
+    padding: 10px;
+  }
+
+  .forge-stage-bottom>span {
+    font-size: 6px;
+    max-width: 140px;
+  }
+
+  .forge-stage-bottom {
+    padding: 0 14px 18px;
+  }
+
+  .forge-drawing-label {
+    padding: 14px;
+    font-size: 6px;
+  }
+
+  .forge-controls h3 {
+    font-size: 34px;
+  }
+
+  .finish-options button {
+    font-size: 9px;
+  }
+
+  .surface-options button>span {
+    font-size: 10px;
+  }
+
+  .surface-options small {
+    font-size: 7px;
+  }
+
+  .forge-expanded .forge-viewport {
+    border-radius: 17px;
+  }
+
+  .forge-expanded #forge-stage {
+    min-height: 200px;
+    height: auto;
+    flex: 1;
+  }
+
+  .forge-rail button {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.model-tabs {
+  flex-wrap: wrap;
+}
+
+.model-tabs button,
+.forge-view-tools button,
+.forge-stage-bottom button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.forge-rail button {
+  width: 44px;
+  height: 44px;
+}
+
+.forge-field input, .forge-field select {
+  font-size: 1rem;
+}
+
+.surface-options small {
+  font-size: .7rem;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:760px) {
+  .model-tabs button,
+  .forge-view-tools button,
+  #inspect-texture {
+    font-size: .72rem;
+  }
+
+  #forge-stage {
+    height: clamp(280px, 82vw, 390px);
+    min-height: 0;
+  }
+
+  .forge-stage-bottom>span {
+    font-size: .68rem;
+  }
+
+  .forge-drawing-label {
+    font-size: .62rem;
+  }
+
+  .forge-expanded .forge-viewport {
+    min-height: calc(100dvh - 12px);
+    max-height: none;
+  }
+
+  .forge-expanded .forge-stage-top,
+  .forge-expanded .forge-drawing-label {
+    padding-block: 8px;
+  }
+
+  .forge-expanded .model-tabs {
+    display: flex;
+    margin-inline: 8px;
+    max-width: calc(100% - 16px);
+  }
+
+  .forge-expanded .forge-stage-bottom {
+    padding-bottom: 8px;
+  }
+}
+
+@media(max-width:360px) {
+  .model-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .forge-controls {
+    padding-inline: 17px;
+  }
+}
+
+@media(min-width:761px) {
+  .forge-viewport {
+    top: calc(var(--header-height) + 12px);
+    height: min(820px, calc(100dvh - var(--header-height) - 24px));
+    max-height: none;
+  }
+
+  .forge-viewport #forge-stage {
+    height: auto;
+    min-height: 260px;
+    flex: 1;
+  }
+
+  .forge-expanded .forge-viewport {
+    height: calc(100dvh - 32px);
+    min-height: 0;
+  }
+
+  .forge-expanded #forge-stage {
+    min-height: 180px;
+  }
+}
+
+@media(min-width:761px) and (max-height:700px) {
+  .forge-workbench:not(.forge-expanded) .forge-viewport {
+    position: relative;
+    top: auto;
+    height: auto;
+  }
+
+  .forge-workbench:not(.forge-expanded) #forge-stage {
+    height: clamp(280px, 52svh, 430px);
+    flex: none;
+  }
+}
+
+@media(max-width:760px), (orientation:landscape) and (max-height:540px) {
+  .forge-expanded .forge-rail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    inset: auto 2px 8px;
+    transform: none;
+    pointer-events: none;
+  }
+
+  .forge-expanded .forge-rail button {
+    pointer-events: auto;
+  }
+}
+
+@media(orientation:landscape) and (max-height:540px) {
+  .forge-expanded .forge-viewport {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 32%);
+    grid-template-areas:
+      "stage status"
+      "stage tabs"
+      "stage views"
+      "stage rotation"
+      "stage caption";
+    gap: 5px 12px;
+    height: auto;
+    min-height: 100%;
+    padding: 10px;
+  }
+
+  .forge-expanded .forge-stage-top {
+    grid-area: status;
+    padding: 6px 0;
+  }
+
+  .forge-expanded .model-tabs {
+    grid-area: tabs;
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+  }
+
+  .forge-expanded .model-tabs button {
+    flex: 1 1 auto;
+  }
+
+  .forge-expanded #forge-stage {
+    grid-area: stage;
+    min-height: 200px;
+  }
+
+  .forge-expanded .forge-view-tools {
+    grid-area: views;
+    padding: 0;
+  }
+
+  .forge-expanded .forge-stage-bottom {
+    grid-area: rotation;
+    padding: 0;
+  }
+
+  .forge-expanded .forge-drawing-label {
+    grid-area: caption;
+    padding: 6px 0;
+  }
+}
