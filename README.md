@@ -1,69 +1,30 @@
 # Iron Forge do Brasil
 
-Site comercial de equipamentos de força com catálogo, simulador WebGL 3D e formulário de orçamento. A interface usa HTML, CSS e JavaScript. O recebimento de solicitações usa Python e SQLite.
+Landing page com visual industrial, conteúdo original preservado e configurador WebGL 3D. A identidade usa preto `#050505`, grafite `#242424`, ferro `#555555`, branco `#F3F1EC` e laranja brasa `#F25A16` apenas como acento. O símbolo foi reconstruído a partir da referência: substituir pelo vetor oficial quando disponível.
 
-[Relatório comercial](RELATORIO-COMERCIAL.md)
+## Abrir sem instalar
 
-## Iniciar em um comando
+Abra `index.html` em um navegador com JavaScript. O arquivo é autossuficiente: CSS, uma única tag `script type="module"`, Three.js, fontes, imagens e geometrias estão embutidos. Não depende de CDN, modelos externos, servidor ou build para abrir. Para publicar, basta enviar `index.html` a uma hospedagem estática.
 
-Instale Node.js 20.19+ ou 22.12+ (com npm) e Python 3.11+. No terminal, entre na pasta do projeto e rode:
+## Personalização
 
-```sh
-npm start
-```
+Cinco modelos procedurais: anilha com quatro aberturas, dumbbell, halter, barra W e suporte. É possível girar com arraste ou setas, aproximar com rolagem/pinça/botões, restaurar com duplo clique ou zero, inspecionar em modo ampliado e alternar a iluminação. Escape fecha a ampliação. Acabamento, textura (fundido, jateado ou escovado), intensidade de relevo, peso nominal e gravação atualizam o modelo; barra e suporte usam suas referências fixas de comprimento/estrutura. As vistas Frente, 3/4 e Verso e a inspeção de textura facilitam a avaliação do material. Dumbbells e halteres usam cabeças circulares metálicas, ombros chanfrados e pegada recartilhada. O padrão específico solicitado ainda depende de foto dos dumbbells/halteres; a referência recebida mostra uma anilha. “Adicionar ao orçamento” inclui uma cópia da configuração no resumo do formulário.
 
-Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). A primeira execução instala as dependências. O comando também gera a build e abre o servidor Python. Use Ctrl+C para encerrar. Se a porta estiver ocupada, rode `npm start -- --port 5001` e abra a porta indicada no terminal.
+Os modelos são ilustrativos, sem precisão dimensional ou validação estrutural. Pesos, gravações e acabamentos dependem de análise técnica e confirmação da fábrica. As fotografias são do Unsplash e os produtos do catálogo são ilustrações. Sem WebGL, a configuração textual e o orçamento continuam disponíveis.
 
-O formulário prepara um resumo local por padrão. O recebimento de orçamentos pode ser ativado conforme as instruções abaixo.
+O formulário prepara um resumo para copiar; não envia dados. A integração com atendimento depende do contato comercial oficial.
 
-## Desenvolvimento e hospedagem estática
+## Editar os fontes
 
-Para editar com recarregamento automático, rode `npm ci --cache .npm-cache` e depois `npm run dev`. O Vite serve o site na raiz com o modo de resumo local.
-
-Para hospedagem estática, execute `npm run build` e publique o conteúdo de `dist/`. Os caminhos funcionam também em subdiretórios. Nesse modo, os dados ficam na página e o visitante pode copiar o resumo.
-
-### Ativar o recebimento de orçamentos
+Requer Node.js 20.19+ ou 22.12+.
 
 ```sh
-IRON_FORGE_QUOTES_DB=./var/orcamentos.sqlite3 npm start
-```
-
-Quando configurado, o formulário valida e registra o pedido no SQLite e exibe um protocolo. A variável aponta para um arquivo privado, fora de `dist/`. O servidor cria arquivos novos com permissão `0600`. O diretório `var/` é ignorado pelo Git.
-
-A API expõe `GET /api/status` para indicar disponibilidade e `POST /api/orcamentos` para registrar uma solicitação. O registro não dispara e-mail e não existe uma rota pública para consultar o banco.
-
-Para revisar os pedidos na máquina autorizada, abra o banco em modo somente leitura:
-
-```sh
-python3 - <<'PYTHON'
-from contextlib import closing
-from pathlib import Path
-import sqlite3
-
-database = Path("var/orcamentos.sqlite3").resolve().as_uri() + "?mode=ro"
-with closing(sqlite3.connect(database, uri=True)) as connection:
-    for row in connection.execute(
-        "SELECT id, created_at, interest, city FROM quotes ORDER BY created_at DESC LIMIT 20"
-    ):
-        print(*row, sep=" | ")
-PYTHON
-```
-
-Os campos de contato e de projeto ficam na mesma tabela. A equipe deve acessar o banco em local privado, usando o protocolo para localizar o pedido.
-
-## Publicação comercial
-
-A aplicação WSGI é `server:application`. Em produção, use um servidor WSGI de produção atrás de HTTPS, limite de tráfego no proxy e um volume persistente e privado para o banco. O servidor embutido é para desenvolvimento e validação local. Configure o acesso da equipe aos pedidos, a retenção e os backups antes de ativar a coleta de solicitações reais.
-
-Confirme o canal oficial, os dados da empresa e as condições de venda. A nota em `privacy.html` descreve o comportamento atual da aplicação e deve ser complementada com os dados e processos da empresa antes da publicação comercial. Consulte o relatório para critérios de aceite e prioridades.
-
-## Simulador
-
-A lógica WebGL permanece em `src/configurator.js` e `src/materials.js`. A seção inclui cinco modelos procedurais, opções de acabamento, textura, relevo, peso nominal quando aplicável e gravação. Ao clicar em “Adicionar ao orçamento”, a configuração selecionada compõe a solicitação. As peças e imagens são ilustrativas. Pesos, dimensões, gravações e acabamentos dependem de análise técnica e confirmação comercial. As fotos de ambientação vieram do Unsplash, conforme o README original.
-
-## Verificação
-
-```sh
+cd /workspace/IRON-FORGE
+npm ci --cache /tmp/iron-forge-npm-cache --no-audit --no-fund
 npm run build
-python3 -m unittest discover -s tests -v
+npm run dev -- --port 5173
 ```
+
+Edite `src/page.html`, `src/style.css`, `src/main.js`, `src/configurator.js` e `src/materials.js`. Execute `npm run build` para regenerar `index.html` e `dist/index.html`. A geração usa esbuild para incorporar a dependência Three.js; não altera o requisito de abertura sem instalação do HTML final. O servidor de desenvolvimento não é um endereço público.
+
+As texturas são procedurais e locais, com mapas de cor, normal e rugosidade. O controle de relevo altera a iluminação aparente da superfície; não corresponde a uma especificação dimensional de fabricação. Os visuais do catálogo usam os mesmos modelos circulares do configurador.
