@@ -1174,6 +1174,147 @@
   font-size: 1rem;
 }
 
+.forge-controls .logo-field {
+  min-inline-size: 0;
+  margin: 0 0 23px;
+}
+
+.logo-field [hidden] {
+  display: none;
+}
+
+.logo-field > label {
+  display: block;
+  margin-bottom: 6px;
+  color: #39332a;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+#config-logo {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #a49a88;
+  border-radius: 8px;
+  background: #fbfaf7;
+  color: #39332a;
+  font: inherit;
+  font-size: .8rem;
+}
+
+#config-logo::file-selector-button {
+  min-height: 44px;
+  margin-inline-end: 8px;
+  padding-inline: 10px;
+  border: 0;
+  border-inline-end: 1px solid #a49a88;
+  background: #e9e5dd;
+  color: #25221b;
+  font: inherit;
+  cursor: pointer;
+}
+
+#config-logo-format, #config-logo-hint, #config-logo-status {
+  margin: 7px 0 0;
+  color: #595246;
+  font-size: .75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#config-logo-status:empty {
+  margin: 0;
+}
+
+.logo-field #config-logo-colors {
+  min-inline-size: 0;
+  margin-top: 12px;
+}
+
+#config-logo-colors > legend {
+  margin-bottom: 5px;
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.logo-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: 4px;
+}
+
+.logo-colors label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 5px;
+  color: #39332a;
+  font-size: .7rem;
+  cursor: pointer;
+}
+
+.logo-colors input {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: #39332a;
+}
+
+.logo-swatch {
+  flex: 0 0 10px;
+  height: 10px;
+  border: 1px solid #0005;
+  border-radius: 50%;
+  background: var(--logo-color);
+}
+
+.logo-colors [value="red"] + .logo-swatch { --logo-color: #c52127; }
+.logo-colors [value="orange"] + .logo-swatch { --logo-color: #f25a16; }
+.logo-colors [value="yellow"] + .logo-swatch { --logo-color: #f0c619; }
+.logo-colors [value="green"] + .logo-swatch { --logo-color: #1f8e4b; }
+.logo-colors [value="blue"] + .logo-swatch { --logo-color: #1f57c3; }
+.logo-colors [value="violet"] + .logo-swatch { --logo-color: #732aa4; }
+
+#config-logo-preview {
+  display: block;
+  width: 96px;
+  max-width: 100%;
+  height: auto;
+  margin-top: 9px;
+  border: 1px solid #a49a88;
+  border-radius: 8px;
+  background: repeating-conic-gradient(#e7e2d9 0% 25%, #fbfaf7 0% 50%) 0 0 / 14px 14px;
+}
+
+.logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+
+.logo-actions button, .logo-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #66381f;
+  font: inherit;
+  font-size: .75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.logo-field :focus-visible {
+  outline-color: #66381f;
+}
+
 .surface-options small {
   font-size: .7rem;
   overflow-wrap: anywhere;

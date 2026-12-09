@@ -1,4 +1,4 @@
-import { selectedConfiguration } from './configurator.js';
+import { selectedConfiguration, selectedConfigurationLogo } from './configurator.js';
 
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
@@ -59,6 +59,7 @@ const profile = form.elements.namedItem('profile');
 const submit = form.querySelector('button[type="submit"]');
 const projectPanel = document.querySelector('#quote-project');
 const projectSummary = projectPanel.querySelector('[data-project-summary]');
+const projectLogo = projectPanel.querySelector('[data-project-logo]');
 const result = document.querySelector('#form-result');
 let project = '';
 
@@ -67,14 +68,23 @@ function clearResult() {
   result.replaceChildren();
 }
 
-function setProject(value) {
+function setProject(value, logo = null) {
   project = value;
   projectSummary.textContent = value;
   projectPanel.hidden = !value;
+  projectLogo.hidden = !logo;
+  if (logo) {
+    projectLogo.href = logo.url;
+    projectLogo.download = logo.name;
+  } else {
+    projectLogo.removeAttribute('href');
+  }
   clearResult();
 }
 
-document.querySelector('#config-quote').addEventListener('click', () => setProject(selectedConfiguration()));
+document.querySelector('#config-quote').addEventListener('click', () => {
+  setProject(selectedConfiguration(), selectedConfigurationLogo());
+});
 document.querySelector('#config-reset').addEventListener('click', () => setProject(''));
 projectPanel.querySelector('[data-project-remove]').addEventListener('click', () => {
   setProject('');
