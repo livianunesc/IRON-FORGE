@@ -246,9 +246,18 @@ def main():
     args = parser.parse_args()
     if not (ROOT / "dist" / "index.html").is_file():
         parser.error("Execute npm run build para gerar dist/index.html antes de iniciar o servidor.")
-    with make_server(args.host, args.port, application) as server:
-        print(f"Iron Forge em http://{args.host}:{server.server_port}", flush=True)
-        server.serve_forever()
+    try:
+        server = make_server(args.host, args.port, application)
+    except OSError as error:
+        parser.error(f"Não foi possível iniciar em {args.host}:{args.port} ({error.strerror}). Use --port para escolher outra porta.")
+
+    with server:
+        url_host = "127.0.0.1" if args.host == "0.0.0.0" else args.host
+        print(f"Abra http://{url_host}:{server.server_port} no navegador. Pressione Ctrl+C para encerrar.", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
 
 
 if __name__ == "__main__":

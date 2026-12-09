@@ -4,30 +4,28 @@ Site comercial de equipamentos de força com catálogo, simulador WebGL 3D e for
 
 [Relatório comercial](RELATORIO-COMERCIAL.md)
 
-## Desenvolvimento
+## Iniciar em um comando
 
-Requisitos: Node.js 20.19+ ou 22.12+, npm e Python 3.11+ para o servidor.
-
-```sh
-npm ci
-npm run dev
-```
-
-O Vite serve o site na raiz. Durante o desenvolvimento com Vite, o formulário gera um resumo local. Para validar a API junto com a interface, use a build e o servidor Python.
-
-## Build e servidor local
+Instale Node.js 20.19+ ou 22.12+ (com npm) e Python 3.11+. No terminal, entre na pasta do projeto e rode:
 
 ```sh
-npm run build
-python3 server.py --port 5000
+npm start
 ```
 
-A build gera `dist/`. Para hospedagem estática, publique o conteúdo dessa pasta. Os caminhos são relativos à raiz do site, inclusive quando publicado em um subdiretório. Em hospedagem estática, os dados ficam na página e o visitante pode copiar o resumo.
+Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). A primeira execução instala as dependências. O comando também gera a build e abre o servidor Python. Use Ctrl+C para encerrar. Se a porta estiver ocupada, rode `npm start -- --port 5001` e abra a porta indicada no terminal.
+
+O formulário prepara um resumo local por padrão. O recebimento de orçamentos pode ser ativado conforme as instruções abaixo.
+
+## Desenvolvimento e hospedagem estática
+
+Para editar com recarregamento automático, rode `npm ci --cache .npm-cache` e depois `npm run dev`. O Vite serve o site na raiz com o modo de resumo local.
+
+Para hospedagem estática, execute `npm run build` e publique o conteúdo de `dist/`. Os caminhos funcionam também em subdiretórios. Nesse modo, os dados ficam na página e o visitante pode copiar o resumo.
 
 ### Ativar o recebimento de orçamentos
 
 ```sh
-IRON_FORGE_QUOTES_DB=./var/orcamentos.sqlite3 python3 server.py --port 5000
+IRON_FORGE_QUOTES_DB=./var/orcamentos.sqlite3 npm start
 ```
 
 Quando configurado, o formulário valida e registra o pedido no SQLite e exibe um protocolo. A variável aponta para um arquivo privado, fora de `dist/`. O servidor cria arquivos novos com permissão `0600`. O diretório `var/` é ignorado pelo Git.
