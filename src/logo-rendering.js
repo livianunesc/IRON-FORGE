@@ -210,12 +210,13 @@ export function validateLogoMask(mask) {
 
 export function raisedLogo(mask, size, material) {
   if (!mask) return new THREE.Group();
-  const bevelThickness = size * 0.014;
+  const height = 0.014;
+  const bevelThickness = height * 0.23;
   const geometry = new THREE.ExtrudeGeometry(logoShapes(mask, size, 0), {
-    depth: size * 0.037,
+    depth: height - 2 * bevelThickness,
     bevelEnabled: true,
-    bevelSize: size * 0.007,
-    bevelOffset: -size * 0.002,
+    bevelSize: height * 0.26,
+    bevelOffset: -height * 0.07,
     bevelThickness,
     bevelSegments: 2,
   });
@@ -224,7 +225,7 @@ export function raisedLogo(mask, size, material) {
 }
 
 export function cutoutPlate(mask, {
-  size, color, radius, width, height, metal, offsetY = 0, weightMask, weightSize, weightOffsetY = 0,
+  size, color, radius, width, height, metal, faceMaterial, offsetY = 0, weightMask, weightSize, weightOffsetY = 0,
 }) {
   const group = new THREE.Group();
   const circular = radius !== undefined;
@@ -235,7 +236,6 @@ export function cutoutPlate(mask, {
   const faceHeight = plateHeight - narrowestDimension * 0.08;
   const depth = narrowestDimension * 0.05;
   const backingDepth = depth * 0.42;
-  const faceMaterial = new THREE.MeshStandardMaterial({ color: 0x252529, metalness: 0.68, roughness: 0.54 });
   const backingMaterial = new THREE.MeshPhysicalMaterial({
     color,
     roughness: 0.86,
@@ -256,7 +256,8 @@ export function cutoutPlate(mask, {
     const fitted = stencilSize(stencil, desired, offset, faceWidth, faceHeight, circular);
     if (fitted > 0) faceShapes.push(...logoShapes(stencil, fitted, offset, face));
   }
-  const plate = extrude(faceShapes, depth - backingDepth, faceMaterial);
+  const finish = faceMaterial ?? new THREE.MeshStandardMaterial({ color: 0x252529, metalness: 0.68, roughness: 0.54 });
+  const plate = extrude(faceShapes, depth - backingDepth, finish);
   plate.position.z = backingDepth;
   group.add(plate);
 

@@ -60,7 +60,7 @@ function renderLogoControls() {
   logoControls.hidden = !supportsLogo;
   $('#config-logo-colors').hidden = state.model === 'plate';
   const treatments = {
-    plate: 'A logo substitui o símbolo Iron Forge. A logo e o peso ficam em alto-relevo no próprio metal.',
+    plate: 'A logo substitui o símbolo Iron Forge. A logo e o peso ficam em relevo baixo no próprio metal.',
     dumbbell: 'A logo e o peso em kg são recortados na mesma placa. A base plástica aparece pelos recortes.',
     halter: 'A logo e o peso em kg são recortados na mesma placa. A base plástica aparece pelos recortes.',
     rack: 'A placa metálica cobre a base plástica. A cor escolhida aparece pelo recorte da logo.',
@@ -137,7 +137,7 @@ function logoDetails() {
     ? ` · Logo: ${state.logo.attachment.name} · Área de 4 × 4 cm (referência)`
     : '';
   const treatment = state.model === 'plate'
-    ? 'Alto-relevo sem cor na logo e no peso'
+    ? 'Relevo baixo sem cor na logo e no peso'
     : `Placa recortada sobre base plástica · Fundo: ${backingColors[state.backing].name}`;
   return `${logo} · ${treatment}`;
 }
@@ -296,13 +296,18 @@ function buildPlate(){const g=new THREE.Group();const s=new THREE.Shape();s.absa
  for(const z of [-.14,.14]){const rim=mesh(new THREE.TorusGeometry(1.75,.055,12,128),polished);rim.position.z=z;g.add(rim);const lip=mesh(new THREE.TorusGeometry(1.64,.017,8,128),polished);lip.position.z=z;g.add(lip);const h=ring(.43,.26,.045);h.position.z=z;g.add(h);}
 
  const reliefMetal = material.clone();
- reliefMetal.normalScale.setScalar(.08);
- reliefMetal.roughness *= .72;
- const logo = raisedLogo(state.logo?.mask ?? brandMask, .49, reliefMetal);
+ // Smooth raised faces read against the rough casting without a printed color.
+ reliefMetal.map = null;
+ reliefMetal.normalMap = null;
+ reliefMetal.roughnessMap = null;
+ reliefMetal.color.multiplyScalar(.34);
+ reliefMetal.roughness *= .60;
+ const markingSize = .60;
+ const logo = raisedLogo(state.logo?.mask ?? brandMask, markingSize, reliefMetal);
  logo.position.set(0, .76, .142);
  g.add(logo);
- const weight = raisedLogo(weightMask(state.weight), 1.36, reliefMetal);
- weight.position.set(0, -.75, .142);
+ const weight = raisedLogo(weightMask(state.weight), markingSize, reliefMetal);
+ weight.position.set(0, -.76, .142);
  g.add(weight);
  if (state.engraving) {
    const engraving = raisedLogo(engravingMask(state.engraving), .96, reliefMetal);
@@ -327,17 +332,17 @@ function buildDumbbell(compact=false){
   const faceRadius = headRadius - .135;
   face.add(cutoutPlate(state.logo?.mask ?? brandMask, {
     size: compact ? .66 : .80,
-    offsetY: compact ? .105 : .13,
     weightMask: weightMask(state.weight),
-    weightSize: compact ? .56 : .68,
-    weightOffsetY: compact ? -.29 : -.36,
+    weightSize: compact ? .28 : .34,
+    weightOffsetY: compact ? -.355 : -.422,
     color: backingColors[state.backing].hex,
     radius: faceRadius,
     metal: polished,
+    faceMaterial: material,
   }));
   if (state.engraving) {
-    const engraving = labelPlane(state.engraving, compact ? .49 : .60, .10);
-    engraving.position.set(0, compact ? -.405 : -.495, faceRadius * .10 + .006);
+    const engraving = labelPlane(state.engraving, compact ? .36 : .48, .075);
+    engraving.position.set(0, compact ? -.425 : -.502, faceRadius * .10 + .006);
     face.add(engraving);
   }
   g.add(face);
